@@ -1,0 +1,5 @@
+{
+  "name": "AI Health Assistant",
+  "description": "An AI-powered health tracking application with TCM analysis, vitals monitoring, and an AI assistant.",
+  "requestFramePermissions": []
+}
