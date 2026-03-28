@@ -98,16 +98,10 @@ const activeTab = ref('home');
 
       <template v-else>
         <!-- Header -->
-        <header v-if="activeTab !== 'home'" class="px-5 pt-14 sm:pt-16 pb-4 shrink-0">
-          <template v-if="activeTab === 'health'">
-            <h1 class="text-3xl font-bold text-gray-900 tracking-tight">健康</h1>
-            <p class="text-sm text-gray-500 mt-1">实时监测您的健康数据</p>
-          </template>
-          <template v-else>
-            <h1 class="text-3xl font-bold text-gray-900 tracking-tight">
-              {{ activeTab === 'sleep' ? '睡眠' : activeTab === 'me' ? '我的' : 'Du' }}
-            </h1>
-          </template>
+        <header v-if="activeTab !== 'home'" class="px-5 pt-14 sm:pt-16 pb-3 shrink-0 flex items-center">
+          <h1 class="text-xl font-bold text-gray-900 tracking-tight">
+            {{ activeTab === 'sleep' ? '睡眠' : activeTab === 'me' ? '我的' : '健康' }}
+          </h1>
         </header>
         <header v-else class="px-5 pt-14 sm:pt-16 pb-3 shrink-0 flex items-center">
           <h1 class="text-xl font-bold text-gray-900 tracking-tight">灵渡健康家</h1>
@@ -218,7 +212,7 @@ const activeTab = ref('home');
             </div>
 
             <!-- AI Health Report Card -->
-            <div class="bg-[#FFFCF5] rounded-[24px] p-4 shadow-[0_8px_30px_rgba(0,0,0,0.08)] border border-black/[0.03] flex items-center justify-between text-[18px] leading-[12px] mt-[8px] mb-[20px] w-[308px]">
+            <div class="bg-[#FFFCF5] rounded-[24px] p-4 shadow-[0_8px_30px_rgba(0,0,0,0.08)] border border-black/[0.03] flex items-center justify-between text-[18px] leading-[12px] mt-[8px] mb-[20px] w-full">
               <div class="flex items-center">
                 <div class="w-10 h-10 bg-indigo-50 rounded-full flex items-center justify-center mr-3">
                   <Sparkles class="w-5 h-5 text-indigo-500" />
@@ -524,6 +518,123 @@ const activeTab = ref('home');
             </div>
           </template>
 
+          <template v-if="activeTab === 'me'">
+            <div class="space-y-4">
+              <!-- Profile Header -->
+              <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-[24px] p-6 text-white shadow-lg flex items-center gap-4">
+                <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center text-blue-600 text-3xl font-bold shadow-inner">
+                  Di
+                </div>
+                <div>
+                  <h2 class="text-2xl font-bold">13800138000</h2>
+                  <p class="text-blue-100 text-sm">ID: --</p>
+                </div>
+              </div>
+
+              <!-- Device Status Card -->
+              <div class="bg-white rounded-[24px] p-5 shadow-sm border border-gray-100 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                    <div class="w-6 h-6 bg-gray-800 rounded-full"></div>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-500">设备状态</p>
+                    <p class="text-sm font-bold text-green-600">已连接</p>
+                  </div>
+                </div>
+                <div class="h-8 w-[1px] bg-gray-200"></div>
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                    <div class="w-6 h-6 border-2 border-gray-400 rounded-full"></div>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-500">设备绑定</p>
+                    <p class="text-sm font-bold text-gray-800">未绑定</p>
+                  </div>
+                  <ChevronRight class="w-5 h-5 text-gray-400" />
+                </div>
+              </div>
+
+              <!-- Health Services -->
+              <div class="bg-white rounded-[24px] p-5 shadow-sm border border-gray-100">
+                <h3 class="text-sm font-bold text-gray-500 mb-4">健康服务</h3>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center">
+                      <Leaf class="w-6 h-6 text-blue-500" />
+                    </div>
+                    <div>
+                      <p class="text-base font-bold text-gray-800">运动数据</p>
+                      <p class="text-xs text-gray-400">记录运动轨迹与消耗</p>
+                    </div>
+                  </div>
+                  <ChevronRight class="w-5 h-5 text-gray-400" />
+                </div>
+              </div>
+
+              <!-- Devices & Family -->
+              <div class="bg-white rounded-[24px] p-5 shadow-sm border border-gray-100">
+                <h3 class="text-sm font-bold text-gray-500 mb-4">设备与亲友</h3>
+                <div class="space-y-6">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center">
+                        <div class="w-5 h-5 border-2 border-gray-500 rounded-full"></div>
+                      </div>
+                      <div>
+                        <p class="text-base font-bold text-gray-800">设备管理</p>
+                        <p class="text-xs text-gray-400">蓝牙连接与设备绑定</p>
+                      </div>
+                    </div>
+                    <ChevronRight class="w-5 h-5 text-gray-400" />
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center">
+                        <Smile class="w-6 h-6 text-orange-500" />
+                      </div>
+                      <div>
+                        <p class="text-base font-bold text-gray-800">亲友管理</p>
+                        <p class="text-xs text-gray-400">添加与管理亲友</p>
+                      </div>
+                    </div>
+                    <ChevronRight class="w-5 h-5 text-gray-400" />
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center">
+                        <Heart class="w-6 h-6 text-gray-400" />
+                      </div>
+                      <div>
+                        <p class="text-base font-bold text-gray-800">亲友健康</p>
+                        <p class="text-xs text-gray-400">查看亲友健康数据</p>
+                      </div>
+                    </div>
+                    <ChevronRight class="w-5 h-5 text-gray-400" />
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+                        <Sparkles class="w-6 h-6 text-blue-500" />
+                      </div>
+                      <div>
+                        <p class="text-base font-bold text-gray-800">小哲管家绑定</p>
+                        <p class="text-xs text-gray-400">与小哲智能AI管家互动</p>
+                      </div>
+                    </div>
+                    <ChevronRight class="w-5 h-5 text-gray-400" />
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Logout Button -->
+              <button class="w-full bg-white rounded-[24px] p-4 text-red-500 font-bold shadow-sm border border-gray-100 flex items-center justify-center gap-2">
+                <TestTube class="w-5 h-5" />
+                退出登录
+              </button>
+            </div>
+          </template>
+
         </main>
 
         <!-- Bottom Navigation (iOS Glassmorphism) -->
@@ -538,9 +649,9 @@ const activeTab = ref('home');
           <!-- Du Center Button -->
           <div class="flex flex-col items-center justify-center cursor-pointer relative z-10" @click="activeTab = 'du'">
             <div 
-              class="w-16 h-12 rounded-2xl flex items-center justify-center shadow-sm transition-transform active:scale-95 text-blue-500"
+              class="w-16 h-12 rounded-2xl flex items-center justify-center shadow-sm transition-transform active:scale-95 text-blue-500 bg-[#FFFCF5]"
               :style="{
-                background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(to top right, #3b82f6, #22d3ee) border-box',
+                background: 'linear-gradient(#FFFCF5, #FFFCF5) padding-box, linear-gradient(to top right, #3b82f6, #22d3ee) border-box',
                 border: '2px solid transparent'
               }"
             >
