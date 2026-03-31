@@ -2,12 +2,53 @@
 import { ref } from 'vue';
 import { 
   Leaf, Heart, Wind, LineChart, Frown, Moon, Home, Activity, 
-  Bot, User, ChevronRight, Sparkles, Droplet, Smile, TestTube, 
-  Thermometer, ArrowLeft, Send, Info 
+  Bot, User, ChevronRight, ChevronLeft, Sparkles, Droplet, Smile, TestTube, 
+  Thermometer, ArrowLeft, Send, Info, CircleHelp, Battery, Bluetooth, Settings, ChevronDown, ChevronUp,
+  Headphones, Hexagon, Plus
 } from 'lucide-vue-next';
 import NavItem from './components/NavItem.vue';
 
 const activeTab = ref('home');
+const sleepPeriod = ref('day');
+const bloodOxygenPeriod = ref('month');
+
+const expandedSettings = ref({
+  heartRate: false,
+  bloodOxygen: false,
+  sleep: false,
+  bloodPressure: false,
+  stress: false
+});
+
+const ringSettings = ref({
+  heartRate: {
+    autoDetect: true,
+    excessWarning: false,
+    upperLimit: 120,
+    lowerLimit: 50
+  },
+  bloodOxygen: {
+    autoDetect: false,
+    excessWarning: false,
+    upperLimit: 100,
+    lowerLimit: 90
+  },
+  sleep: {
+    switch: true,
+    customPeriod: false,
+    startTime: '22:00',
+    duration: '8 h'
+  },
+  bloodPressure: {
+    autoDetect: true,
+    excessWarning: false,
+    systolicUpper: 140,
+    diastolicLower: 60
+  },
+  stress: {
+    autoDetect: true
+  }
+});
 </script>
 
 <template>
@@ -96,15 +137,505 @@ const activeTab = ref('home');
         </div>
       </div>
 
+      <div 
+        v-else-if="activeTab === 'bloodOxygen'"
+        class="absolute inset-0 z-40 flex flex-col bg-[#F8F6ED]"
+      >
+        <!-- Header -->
+        <div class="flex items-center justify-between px-5 pt-14 sm:pt-16 pb-4 shrink-0">
+          <button @click="activeTab = 'home'" class="p-2 -ml-2 text-gray-900 active:bg-black/5 rounded-full transition-colors">
+            <ArrowLeft class="w-7 h-7" stroke-width="2.5" />
+          </button>
+          <span class="text-gray-900 font-bold text-[19px] tracking-wide">血氧浓度</span>
+          <button class="p-2 -mr-2 text-gray-900 active:bg-black/5 rounded-full transition-colors">
+            <CircleHelp class="w-7 h-7" stroke-width="2" />
+          </button>
+        </div>
+
+        <!-- Scrollable Content -->
+        <div class="flex-1 overflow-y-auto hide-scrollbar pb-10">
+          <!-- Period Toggle -->
+          <div class="px-5 mb-5">
+          <div class="bg-[#EBE7D9] p-1.5 rounded-[16px] flex gap-1 w-full">
+            <button
+              @click="bloodOxygenPeriod = 'day'"
+              :class="['flex-1 py-2 text-[15px] font-medium rounded-[12px] transition-colors', bloodOxygenPeriod === 'day' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500']"
+            >日</button>
+            <button
+              @click="bloodOxygenPeriod = 'week'"
+              :class="['flex-1 py-2 text-[15px] font-medium rounded-[12px] transition-colors', bloodOxygenPeriod === 'week' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500']"
+            >周</button>
+            <button
+              @click="bloodOxygenPeriod = 'month'"
+              :class="['flex-1 py-2 text-[15px] font-medium rounded-[12px] transition-colors', bloodOxygenPeriod === 'month' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500']"
+            >月</button>
+          </div>
+        </div>
+
+        <!-- Date Switcher -->
+        <div class="flex items-center justify-between px-5 mb-6">
+          <button class="p-1 text-gray-900 hover:text-gray-600 active:scale-95 transition-all">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><path d="M15 18l-6-6 6-6v12z"/></svg>
+          </button>
+          <span class="text-[15px] font-medium text-gray-800 tracking-wider font-mono">2026/03/01 - 2026/03/31</span>
+          <button class="p-1 text-gray-900 hover:text-gray-600 active:scale-95 transition-all">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><path d="M9 18l6-6-6-6v12z"/></svg>
+          </button>
+        </div>
+
+        <!-- Main Value -->
+        <div class="flex flex-col items-center mb-6">
+          <span class="text-[32px] font-bold text-gray-900 leading-none tracking-widest">--</span>
+          <span class="text-[16px] text-gray-400 mt-2 tracking-widest">--</span>
+        </div>
+
+        <!-- Chart Area -->
+        <div class="px-5 mb-6 relative h-[200px]">
+          <!-- Y-axis labels -->
+          <div class="absolute right-5 top-0 bottom-8 flex flex-col justify-between items-end text-[12px] text-gray-800 font-mono z-10">
+            <span>%</span>
+            <span>100</span>
+            <span>95</span>
+            <span>90</span>
+          </div>
+          
+          <!-- Dashed lines -->
+          <div class="absolute left-5 right-14 top-0 bottom-8 flex flex-col justify-between z-0">
+            <div class="h-[1px]"></div>
+            <div class="h-[1px] border-b border-dashed border-gray-400"></div>
+            <div class="h-[1px] border-b border-dashed border-gray-400"></div>
+            <div class="h-[1px] border-b border-dashed border-gray-400"></div>
+          </div>
+          
+          <!-- X-axis line -->
+          <div class="absolute left-5 right-5 bottom-8 h-[2px] bg-gray-800 z-10"></div>
+          
+          <!-- X-axis labels -->
+          <div class="absolute left-5 right-5 bottom-0 flex justify-between text-[12px] text-gray-600 font-mono">
+            <span>03/01</span>
+            <span>03/08</span>
+            <span>03/16</span>
+            <span>03/24</span>
+            <span>03/31</span>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex justify-center items-center gap-6 mb-5">
+          <div class="flex items-center gap-2">
+            <div class="w-3.5 h-3.5 rounded-full bg-[#E54D4D]"></div>
+            <span class="text-[14px] text-gray-800 font-medium">&lt; 90%</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="w-3.5 h-3.5 rounded-full bg-[#F2C94C]"></div>
+            <span class="text-[14px] text-gray-800 font-medium">90-94%</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="w-3.5 h-3.5 rounded-full bg-[#6FCF97]"></div>
+            <span class="text-[14px] text-gray-800 font-medium">95-100%</span>
+          </div>
+        </div>
+
+        <!-- Stats Card -->
+        <div class="px-5 mb-3">
+          <div class="bg-transparent rounded-[24px] py-4 px-4 border border-gray-300/60 flex justify-between items-center">
+            <div class="flex flex-col items-center flex-1">
+              <span class="text-[24px] font-bold text-gray-900 mb-3 tracking-widest">--</span>
+              <span class="text-[15px] text-gray-500 font-medium">平均</span>
+            </div>
+            <div class="flex flex-col items-center flex-1">
+              <span class="text-[24px] font-bold text-gray-900 mb-3 tracking-widest">--</span>
+              <span class="text-[15px] text-gray-500 font-medium">最低</span>
+            </div>
+            <div class="flex flex-col items-center flex-1">
+              <span class="text-[24px] font-bold text-gray-900 mb-3 tracking-widest">--</span>
+              <span class="text-[15px] text-gray-500 font-medium">最大</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Card -->
+        <div class="px-5 pb-4">
+          <div class="bg-[#EBE7D9]/60 rounded-[24px] p-6 flex justify-between items-center border border-gray-300/30">
+            <span class="text-[17px] text-gray-800 font-medium">月均血氧状态</span>
+            <span class="text-[17px] text-gray-800 font-medium tracking-widest">--</span>
+          </div>
+        </div>
+
+        <!-- AI Analysis Card -->
+        <div class="px-5 pb-6">
+          <div class="bg-white/60 rounded-[24px] p-5 border border-gray-300/40 shadow-sm">
+            <div class="flex items-center mb-3">
+              <div class="w-8 h-8 bg-indigo-50 rounded-full flex items-center justify-center mr-2.5">
+                <Sparkles class="w-4 h-4 text-indigo-500" />
+              </div>
+              <h3 class="text-[16px] font-bold text-gray-900">AI 血氧分析</h3>
+            </div>
+            <p class="text-[14px] text-gray-600 leading-relaxed">
+              根据近期数据，您的血氧浓度保持在健康水平（95%以上）。建议继续保持规律作息，适当进行有氧运动以维持良好的心肺功能。
+            </p>
+          </div>
+        </div>
+        
+        </div> <!-- End Scrollable Content -->
+      </div>
+
+      <div 
+        v-else-if="activeTab === 'smartRing'"
+        class="absolute inset-0 z-40 flex flex-col bg-[#F8F6ED]"
+      >
+        <!-- Header -->
+        <div class="flex items-center justify-between px-5 pt-14 sm:pt-16 pb-4 shrink-0">
+          <button @click="activeTab = 'me'" class="p-2 -ml-2 text-gray-900 active:bg-black/5 rounded-full transition-colors">
+            <ArrowLeft class="w-7 h-7" stroke-width="2.5" />
+          </button>
+          <span class="text-gray-900 font-bold text-[19px] tracking-wide">设备管理</span>
+          <div class="w-7 h-7"></div> <!-- Empty div for balance -->
+        </div>
+
+        <!-- Scrollable Content -->
+        <div class="flex-1 overflow-y-auto hide-scrollbar px-5 pb-10">
+          <!-- Device Image & Status -->
+          <div class="bg-white rounded-[24px] p-6 shadow-sm border border-gray-100 mb-6 flex flex-col items-center">
+            <!-- Ring SVG -->
+            <div class="w-32 h-32 relative mb-4 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg absolute inset-0">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#2a2a2a" stroke-width="12" />
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e5e5" stroke-width="12" stroke-dasharray="251.2" stroke-dashoffset="180" />
+                <circle cx="50" cy="10" r="4" fill="#6FCF97" />
+              </svg>
+              <!-- Inner ring highlight -->
+              <div class="w-16 h-16 rounded-full border-4 border-gray-100/50 absolute"></div>
+            </div>
+            <h2 class="text-[22px] font-bold text-gray-900 mb-1">灵渡智能戒指 Gen 2</h2>
+            <p class="text-[13px] text-gray-400 font-mono mb-2">SN: LD-R2-98A7B6C5</p>
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-2 h-2 rounded-full bg-[#6FCF97]"></div>
+              <span class="text-[15px] text-[#6FCF97] font-medium">已连接</span>
+            </div>
+            
+            <!-- Battery & Sync -->
+            <div class="flex w-full gap-4 mt-2">
+              <div class="flex-1 bg-gray-50 rounded-2xl p-4 flex flex-col items-center">
+                <span class="text-[13px] text-gray-500 mb-1">剩余电量</span>
+                <div class="flex items-baseline gap-1">
+                  <span class="text-[24px] font-bold text-gray-900">85</span>
+                  <span class="text-[14px] text-gray-500">%</span>
+                </div>
+                <span class="text-[11px] text-gray-400 mt-1">约可用 5 天</span>
+              </div>
+              <div class="flex-1 bg-gray-50 rounded-2xl p-4 flex flex-col items-center">
+                <span class="text-[13px] text-gray-500 mb-1">上次同步</span>
+                <span class="text-[18px] font-bold text-gray-900 mt-1">10:42</span>
+                <span class="text-[11px] text-gray-400 mt-2">今天</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings -->
+          <div class="bg-white rounded-[24px] shadow-sm border border-gray-100 mb-6 overflow-hidden">
+            <div class="p-5 pb-2">
+              <h3 class="text-sm font-bold text-gray-500 mb-2">健康监测设置</h3>
+            </div>
+            <div class="flex flex-col">
+              
+              <!-- Heart Rate -->
+              <div class="border-b border-gray-50 last:border-0">
+                <div class="flex items-center justify-between p-5 cursor-pointer active:bg-gray-50 transition-colors" @click="expandedSettings.heartRate = !expandedSettings.heartRate">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center">
+                      <Heart class="w-5 h-5 text-red-500" />
+                    </div>
+                    <div>
+                      <p class="text-base font-bold text-gray-800">心率设置</p>
+                      <p class="text-xs text-gray-400">全天心率监测与预警</p>
+                    </div>
+                  </div>
+                  <ChevronDown :class="{ 'rotate-180': expandedSettings.heartRate }" class="w-5 h-5 text-gray-400 transition-transform" />
+                </div>
+                
+                <div v-if="expandedSettings.heartRate" class="px-5 pb-5 pt-2 bg-gray-50/30">
+                  <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">自动检测</span>
+                      <div class="w-[50px] h-[30px] rounded-full relative cursor-pointer transition-colors duration-300" :class="ringSettings.heartRate.autoDetect ? 'bg-blue-500' : 'bg-gray-200'" @click="ringSettings.heartRate.autoDetect = !ringSettings.heartRate.autoDetect">
+                        <div class="absolute top-[2px] w-[26px] h-[26px] bg-white rounded-full shadow-md transition-all duration-300" :class="ringSettings.heartRate.autoDetect ? 'left-[22px]' : 'left-[2px]'"></div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">自动检测时间间隔</span>
+                      <ChevronRight class="w-5 h-5 text-gray-300" />
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">超额预警</span>
+                      <div class="w-[50px] h-[30px] rounded-full relative cursor-pointer transition-colors duration-300" :class="ringSettings.heartRate.excessWarning ? 'bg-blue-500' : 'bg-gray-200'" @click="ringSettings.heartRate.excessWarning = !ringSettings.heartRate.excessWarning">
+                        <div class="absolute top-[2px] w-[26px] h-[26px] bg-white rounded-full shadow-md transition-all duration-300" :class="ringSettings.heartRate.excessWarning ? 'left-[22px]' : 'left-[2px]'"></div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">预警上限</span>
+                      <span class="text-[16px] text-gray-900">{{ ringSettings.heartRate.upperLimit }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">预警下限</span>
+                      <span class="text-[16px] text-gray-900">{{ ringSettings.heartRate.lowerLimit }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Blood Oxygen -->
+              <div class="border-b border-gray-50 last:border-0">
+                <div class="flex items-center justify-between p-5 cursor-pointer active:bg-gray-50 transition-colors" @click="expandedSettings.bloodOxygen = !expandedSettings.bloodOxygen">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center">
+                      <Wind class="w-5 h-5 text-blue-500" />
+                    </div>
+                    <div>
+                      <p class="text-base font-bold text-gray-800">血氧设置</p>
+                      <p class="text-xs text-gray-400">连续血氧监测与预警</p>
+                    </div>
+                  </div>
+                  <ChevronDown :class="{ 'rotate-180': expandedSettings.bloodOxygen }" class="w-5 h-5 text-gray-400 transition-transform" />
+                </div>
+                
+                <div v-if="expandedSettings.bloodOxygen" class="px-5 pb-5 pt-2 bg-gray-50/30">
+                  <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">自动检测</span>
+                      <div class="w-[50px] h-[30px] rounded-full relative cursor-pointer transition-colors duration-300" :class="ringSettings.bloodOxygen.autoDetect ? 'bg-blue-500' : 'bg-gray-200'" @click="ringSettings.bloodOxygen.autoDetect = !ringSettings.bloodOxygen.autoDetect">
+                        <div class="absolute top-[2px] w-[26px] h-[26px] bg-white rounded-full shadow-md transition-all duration-300" :class="ringSettings.bloodOxygen.autoDetect ? 'left-[22px]' : 'left-[2px]'"></div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">自动检测时间间隔</span>
+                      <ChevronRight class="w-5 h-5 text-gray-300" />
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">超额预警</span>
+                      <div class="w-[50px] h-[30px] rounded-full relative cursor-pointer transition-colors duration-300" :class="ringSettings.bloodOxygen.excessWarning ? 'bg-blue-500' : 'bg-gray-200'" @click="ringSettings.bloodOxygen.excessWarning = !ringSettings.bloodOxygen.excessWarning">
+                        <div class="absolute top-[2px] w-[26px] h-[26px] bg-white rounded-full shadow-md transition-all duration-300" :class="ringSettings.bloodOxygen.excessWarning ? 'left-[22px]' : 'left-[2px]'"></div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">预警上限</span>
+                      <span class="text-[16px] text-gray-900">{{ ringSettings.bloodOxygen.upperLimit }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">预警下限</span>
+                      <span class="text-[16px] text-gray-900">{{ ringSettings.bloodOxygen.lowerLimit }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sleep -->
+              <div class="border-b border-gray-50 last:border-0">
+                <div class="flex items-center justify-between p-5 cursor-pointer active:bg-gray-50 transition-colors" @click="expandedSettings.sleep = !expandedSettings.sleep">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center">
+                      <Moon class="w-5 h-5 text-indigo-500" />
+                    </div>
+                    <div>
+                      <p class="text-base font-bold text-gray-800">睡眠设置</p>
+                      <p class="text-xs text-gray-400">高级睡眠分析与时间段</p>
+                    </div>
+                  </div>
+                  <ChevronDown :class="{ 'rotate-180': expandedSettings.sleep }" class="w-5 h-5 text-gray-400 transition-transform" />
+                </div>
+                
+                <div v-if="expandedSettings.sleep" class="px-5 pb-5 pt-2 bg-gray-50/30">
+                  <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">睡眠开关</span>
+                      <div class="w-[50px] h-[30px] rounded-full relative cursor-pointer transition-colors duration-300" :class="ringSettings.sleep.switch ? 'bg-blue-500' : 'bg-gray-200'" @click="ringSettings.sleep.switch = !ringSettings.sleep.switch">
+                        <div class="absolute top-[2px] w-[26px] h-[26px] bg-white rounded-full shadow-md transition-all duration-300" :class="ringSettings.sleep.switch ? 'left-[22px]' : 'left-[2px]'"></div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">自定义睡眠时间段</span>
+                      <div class="w-[50px] h-[30px] rounded-full relative cursor-pointer transition-colors duration-300" :class="ringSettings.sleep.customPeriod ? 'bg-blue-500' : 'bg-gray-200'" @click="ringSettings.sleep.customPeriod = !ringSettings.sleep.customPeriod">
+                        <div class="absolute top-[2px] w-[26px] h-[26px] bg-white rounded-full shadow-md transition-all duration-300" :class="ringSettings.sleep.customPeriod ? 'left-[22px]' : 'left-[2px]'"></div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-400">起始时间</span>
+                      <span class="text-[16px] text-gray-400">{{ ringSettings.sleep.startTime }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-400">睡眠时长</span>
+                      <span class="text-[16px] text-gray-400">{{ ringSettings.sleep.duration }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Blood Pressure -->
+              <div class="border-b border-gray-50 last:border-0">
+                <div class="flex items-center justify-between p-5 cursor-pointer active:bg-gray-50 transition-colors" @click="expandedSettings.bloodPressure = !expandedSettings.bloodPressure">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-orange-50 rounded-xl flex items-center justify-center">
+                      <Activity class="w-5 h-5 text-orange-500" />
+                    </div>
+                    <div>
+                      <p class="text-base font-bold text-gray-800">血压设置</p>
+                      <p class="text-xs text-gray-400">血压趋势监测与预警</p>
+                    </div>
+                  </div>
+                  <ChevronDown :class="{ 'rotate-180': expandedSettings.bloodPressure }" class="w-5 h-5 text-gray-400 transition-transform" />
+                </div>
+                
+                <div v-if="expandedSettings.bloodPressure" class="px-5 pb-5 pt-2 bg-gray-50/30">
+                  <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">自动检测</span>
+                      <div class="w-[50px] h-[30px] rounded-full relative cursor-pointer transition-colors duration-300" :class="ringSettings.bloodPressure.autoDetect ? 'bg-blue-500' : 'bg-gray-200'" @click="ringSettings.bloodPressure.autoDetect = !ringSettings.bloodPressure.autoDetect">
+                        <div class="absolute top-[2px] w-[26px] h-[26px] bg-white rounded-full shadow-md transition-all duration-300" :class="ringSettings.bloodPressure.autoDetect ? 'left-[22px]' : 'left-[2px]'"></div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">自动检测时间间隔</span>
+                      <ChevronRight class="w-5 h-5 text-gray-300" />
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">超额预警</span>
+                      <div class="w-[50px] h-[30px] rounded-full relative cursor-pointer transition-colors duration-300" :class="ringSettings.bloodPressure.excessWarning ? 'bg-blue-500' : 'bg-gray-200'" @click="ringSettings.bloodPressure.excessWarning = !ringSettings.bloodPressure.excessWarning">
+                        <div class="absolute top-[2px] w-[26px] h-[26px] bg-white rounded-full shadow-md transition-all duration-300" :class="ringSettings.bloodPressure.excessWarning ? 'left-[22px]' : 'left-[2px]'"></div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">收缩压预警上限</span>
+                      <span class="text-[16px] text-gray-900">{{ ringSettings.bloodPressure.systolicUpper }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">舒张压预警下限</span>
+                      <span class="text-[16px] text-gray-900">{{ ringSettings.bloodPressure.diastolicLower }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Emotional Stress -->
+              <div class="border-b border-gray-50 last:border-0">
+                <div class="flex items-center justify-between p-5 cursor-pointer active:bg-gray-50 transition-colors" @click="expandedSettings.stress = !expandedSettings.stress">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-purple-50 rounded-xl flex items-center justify-center">
+                      <Smile class="w-5 h-5 text-purple-500" />
+                    </div>
+                    <div>
+                      <p class="text-base font-bold text-gray-800">情绪压力开关</p>
+                      <p class="text-xs text-gray-400">全天情绪与压力监测</p>
+                    </div>
+                  </div>
+                  <ChevronDown :class="{ 'rotate-180': expandedSettings.stress }" class="w-5 h-5 text-gray-400 transition-transform" />
+                </div>
+                
+                <div v-if="expandedSettings.stress" class="px-5 pb-5 pt-2 bg-gray-50/30">
+                  <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[16px] text-gray-900">自动检测</span>
+                      <div class="w-[50px] h-[30px] rounded-full relative cursor-pointer transition-colors duration-300" :class="ringSettings.stress.autoDetect ? 'bg-blue-500' : 'bg-gray-200'" @click="ringSettings.stress.autoDetect = !ringSettings.stress.autoDetect">
+                        <div class="absolute top-[2px] w-[26px] h-[26px] bg-white rounded-full shadow-md transition-all duration-300" :class="ringSettings.stress.autoDetect ? 'left-[22px]' : 'left-[2px]'"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Device Actions -->
+          <div class="bg-white rounded-[24px] p-5 shadow-sm border border-gray-100 mb-6">
+            <h3 class="text-sm font-bold text-gray-500 mb-4">设备操作</h3>
+            <div class="space-y-6">
+              <div class="flex items-center justify-between cursor-pointer active:opacity-70">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 bg-gray-50 rounded-xl flex items-center justify-center">
+                    <Sparkles class="w-5 h-5 text-gray-600" />
+                  </div>
+                  <div>
+                    <p class="text-base font-bold text-gray-800">固件升级</p>
+                    <p class="text-xs text-gray-400">当前版本 v2.1.4 (已是最新)</p>
+                  </div>
+                </div>
+                <ChevronRight class="w-5 h-5 text-gray-400" />
+              </div>
+              
+              <div class="flex items-center justify-between cursor-pointer active:opacity-70">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 bg-gray-50 rounded-xl flex items-center justify-center">
+                    <Info class="w-5 h-5 text-gray-600" />
+                  </div>
+                  <div>
+                    <p class="text-base font-bold text-gray-800">设备信息</p>
+                    <p class="text-xs text-gray-400">序列号、MAC地址等</p>
+                  </div>
+                </div>
+                <ChevronRight class="w-5 h-5 text-gray-400" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Unbind Button -->
+          <button class="w-full bg-white rounded-[24px] p-4 text-red-500 font-bold shadow-sm border border-gray-100 flex items-center justify-center gap-2 active:scale-95 transition-transform mb-6">
+            解除绑定
+          </button>
+        </div>
+      </div>
+
       <template v-else>
         <!-- Header -->
-        <header v-if="activeTab !== 'home'" class="px-5 pt-14 sm:pt-16 pb-3 shrink-0 flex items-center">
-          <h1 class="text-xl font-bold text-gray-900 tracking-tight">
-            {{ activeTab === 'sleep' ? '睡眠' : activeTab === 'me' ? '我的' : '健康' }}
-          </h1>
+        <header v-if="activeTab !== 'home'" class="px-5 pt-14 sm:pt-16 pb-3 shrink-0 flex items-center justify-between">
+          <template v-if="activeTab === 'me'">
+            <button class="bg-gray-100/80 hover:bg-gray-200 text-gray-800 px-4 py-2 rounded-full flex items-center gap-2 text-[15px] font-bold transition-colors">
+              <Headphones class="w-5 h-5" />
+              帮助与客服
+            </button>
+            <div class="flex items-center gap-4">
+              <button class="text-gray-800 hover:text-black transition-colors">
+                <Moon class="w-7 h-7" />
+              </button>
+              <button class="text-gray-800 hover:text-black transition-colors">
+                <Hexagon class="w-7 h-7" />
+              </button>
+            </div>
+          </template>
+          <template v-else>
+            <h1 class="text-xl font-bold text-gray-900 tracking-tight">
+              {{ activeTab === 'sleep' ? '睡眠' : '健康' }}
+            </h1>
+            
+            <!-- Period Toggle (Only on Sleep tab) -->
+            <div v-if="activeTab === 'sleep'" class="bg-gray-200/60 p-0.5 rounded-full flex gap-0.5 w-[120px]">
+              <button
+                @click="sleepPeriod = 'day'"
+                :class="['flex-1 py-0.5 text-[12px] font-medium rounded-full transition-colors', sleepPeriod === 'day' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500']"
+              >日</button>
+              <button
+                @click="sleepPeriod = 'week'"
+                :class="['flex-1 py-0.5 text-[12px] font-medium rounded-full transition-colors', sleepPeriod === 'week' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500']"
+              >周</button>
+              <button
+                @click="sleepPeriod = 'month'"
+                :class="['flex-1 py-0.5 text-[12px] font-medium rounded-full transition-colors', sleepPeriod === 'month' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500']"
+              >月</button>
+            </div>
+          </template>
         </header>
-        <header v-else class="px-5 pt-14 sm:pt-16 pb-3 shrink-0 flex items-center">
+        <header v-else class="px-5 pt-14 sm:pt-16 pb-3 shrink-0 flex items-center justify-between">
           <h1 class="text-xl font-bold text-gray-900 tracking-tight">灵渡健康家</h1>
+          <div class="flex items-center gap-3 bg-white/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-gray-200/50 shadow-sm">
+            <div class="flex items-center gap-1.5">
+              <div class="w-2 h-2 rounded-full bg-[#00875A]"></div>
+              <span class="text-[13px] text-gray-700 font-medium">已连接</span>
+            </div>
+            <div class="w-[1px] h-3.5 bg-gray-300"></div>
+            <div class="flex items-center gap-1 text-gray-700">
+              <span class="text-[13px] font-medium font-mono">85%</span>
+              <Battery class="w-4 h-4 -rotate-90" />
+            </div>
+          </div>
         </header>
 
         <!-- Main Content (Scrollable) -->
@@ -164,7 +695,7 @@ const activeTab = ref('home');
               </div>
 
               <!-- Blood Oxygen -->
-              <div class="bg-[#FFFCF5] rounded-[24px] p-4 shadow-[0_8px_30px_rgba(0,0,0,0.08)] border border-black/[0.03] flex flex-col">
+              <div @click="activeTab = 'bloodOxygen'" class="bg-[#FFFCF5] rounded-[24px] p-4 shadow-[0_8px_30px_rgba(0,0,0,0.08)] border border-black/[0.03] flex flex-col cursor-pointer active:scale-95 transition-transform">
                 <div class="flex justify-between items-start mb-4">
                   <span class="text-xl font-bold text-gray-800">血氧</span>
                   <Wind class="w-6 h-6 text-blue-400" />
@@ -339,7 +870,7 @@ const activeTab = ref('home');
               </div>
 
               <!-- Blood Oxygen -->
-              <div class="bg-white rounded-[20px] px-5 py-4 shadow-sm border border-gray-100/50 relative">
+              <div @click="activeTab = 'bloodOxygen'" class="bg-white rounded-[20px] px-5 py-4 shadow-sm border border-gray-100/50 relative cursor-pointer active:scale-95 transition-transform">
                 <div class="flex justify-between items-center">
                   <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-[10px] bg-[#C81E1E] flex items-center justify-center text-white shadow-sm">
@@ -410,6 +941,17 @@ const activeTab = ref('home');
 
           <template v-if="activeTab === 'sleep'">
             <div class="space-y-4">
+              <!-- Date Switcher -->
+              <div class="flex items-center justify-center py-1 mb-1">
+                <button class="p-2 text-gray-400 hover:text-gray-600 active:scale-95 transition-all">
+                  <ChevronLeft class="w-5 h-5" />
+                </button>
+                <span class="mx-4 text-[17px] font-medium text-gray-700 tracking-wider font-mono">2026/03/29</span>
+                <button class="p-2 text-gray-400 hover:text-gray-600 active:scale-95 transition-all">
+                  <ChevronRight class="w-5 h-5" />
+                </button>
+              </div>
+
               <!-- Sleep Analysis Card -->
               <div class="bg-[#4b455f] rounded-[24px] p-6 text-white shadow-md relative">
                 <!-- Moon top-right -->
@@ -488,16 +1030,16 @@ const activeTab = ref('home');
                 
                 <div class="space-y-4">
                   <div class="pb-4 border-b border-white/10">
-                    <span class="text-[15px] text-gray-100">睡眠时长</span>
+                    <span class="text-[15px] text-gray-100">深度睡眠</span>
                   </div>
                   <div class="pb-4 border-b border-white/10">
-                    <span class="text-[15px] text-gray-100">在床时长</span>
+                    <span class="text-[15px] text-gray-100">浅度睡眠</span>
                   </div>
                   <div class="pb-4 border-b border-white/10">
-                    <span class="text-[15px] text-gray-100">睡眠效率</span>
+                    <span class="text-[15px] text-gray-100">清醒状态</span>
                   </div>
                   <div class="pb-4 border-b border-white/10">
-                    <span class="text-[15px] text-gray-100">入睡用时</span>
+                    <span class="text-[15px] text-gray-100">快速眼动</span>
                   </div>
                 </div>
               </div>
@@ -520,55 +1062,40 @@ const activeTab = ref('home');
 
           <template v-if="activeTab === 'me'">
             <div class="space-y-4">
-              <!-- Profile Header -->
-              <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-[24px] p-6 text-white shadow-lg flex items-center gap-4">
-                <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center text-blue-600 text-3xl font-bold shadow-inner">
-                  Di
+              <!-- Login Section -->
+              <div class="flex items-center justify-between px-2 pt-2 pb-6 cursor-pointer active:opacity-70 transition-opacity">
+                <div class="flex items-center gap-4">
+                  <div class="w-[72px] h-[72px] bg-gray-200 rounded-full flex items-center justify-center overflow-hidden">
+                    <User class="w-10 h-10 text-white mt-2" />
+                  </div>
+                  <div class="flex flex-col justify-center">
+                    <h2 class="text-[24px] font-bold text-gray-900 leading-tight mb-1">立即登录</h2>
+                    <p class="text-[14px] text-gray-500">解锁全部功能，畅享JR完整体验</p>
+                  </div>
                 </div>
-                <div>
-                  <h2 class="text-2xl font-bold">13800138000</h2>
-                  <p class="text-blue-100 text-sm">ID: --</p>
-                </div>
+                <ChevronRight class="w-6 h-6 text-gray-800" />
               </div>
 
               <!-- Device Status Card -->
-              <div class="bg-white rounded-[24px] p-5 shadow-sm border border-gray-100 flex justify-between items-center">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
-                    <div class="w-6 h-6 bg-gray-800 rounded-full"></div>
+              <div class="rounded-[24px] py-4 px-10 flex justify-between items-center">
+                <!-- Left: Bluetooth -->
+                <div class="flex flex-col items-center gap-2">
+                  <div class="w-[48px] h-[48px] rounded-full border-[1.5px] border-gray-900 flex items-center justify-center">
+                    <Bluetooth class="w-6 h-6 text-gray-900" stroke-width="1.5" />
                   </div>
-                  <div>
-                    <p class="text-xs text-gray-500">设备状态</p>
-                    <p class="text-sm font-bold text-green-600">已连接</p>
-                  </div>
+                  <span class="text-[13px] text-gray-900 font-medium tracking-wide">未连接</span>
                 </div>
-                <div class="h-8 w-[1px] bg-gray-200"></div>
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
-                    <div class="w-6 h-6 border-2 border-gray-400 rounded-full"></div>
-                  </div>
-                  <div>
-                    <p class="text-xs text-gray-500">设备绑定</p>
-                    <p class="text-sm font-bold text-gray-800">未绑定</p>
-                  </div>
-                  <ChevronRight class="w-5 h-5 text-gray-400" />
-                </div>
-              </div>
 
-              <!-- Health Services -->
-              <div class="bg-white rounded-[24px] p-5 shadow-sm border border-gray-100">
-                <h3 class="text-sm font-bold text-gray-500 mb-4">健康服务</h3>
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center">
-                      <Leaf class="w-6 h-6 text-blue-500" />
-                    </div>
-                    <div>
-                      <p class="text-base font-bold text-gray-800">运动数据</p>
-                      <p class="text-xs text-gray-400">记录运动轨迹与消耗</p>
-                    </div>
+                <!-- Center: Empty Space -->
+                <div class="relative flex-1 flex items-center justify-center">
+                </div>
+
+                <!-- Right: Add/Connect -->
+                <div class="flex flex-col items-center gap-2">
+                  <div class="w-[48px] h-[48px] rounded-full border-[1.5px] border-gray-900 flex items-center justify-center">
+                    <Plus class="w-7 h-7 text-gray-900" stroke-width="1" />
                   </div>
-                  <ChevronRight class="w-5 h-5 text-gray-400" />
+                  <span class="text-[13px] text-gray-900 font-medium tracking-wide">去连接</span>
                 </div>
               </div>
 
@@ -576,7 +1103,7 @@ const activeTab = ref('home');
               <div class="bg-white rounded-[24px] p-5 shadow-sm border border-gray-100">
                 <h3 class="text-sm font-bold text-gray-500 mb-4">设备与亲友</h3>
                 <div class="space-y-6">
-                  <div class="flex items-center justify-between">
+                  <div @click="activeTab = 'smartRing'" class="flex items-center justify-between cursor-pointer active:scale-95 transition-transform">
                     <div class="flex items-center gap-3">
                       <div class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center">
                         <div class="w-5 h-5 border-2 border-gray-500 rounded-full"></div>
@@ -584,18 +1111,6 @@ const activeTab = ref('home');
                       <div>
                         <p class="text-base font-bold text-gray-800">设备管理</p>
                         <p class="text-xs text-gray-400">蓝牙连接与设备绑定</p>
-                      </div>
-                    </div>
-                    <ChevronRight class="w-5 h-5 text-gray-400" />
-                  </div>
-                  <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                      <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center">
-                        <Smile class="w-6 h-6 text-orange-500" />
-                      </div>
-                      <div>
-                        <p class="text-base font-bold text-gray-800">亲友管理</p>
-                        <p class="text-xs text-gray-400">添加与管理亲友</p>
                       </div>
                     </div>
                     <ChevronRight class="w-5 h-5 text-gray-400" />
